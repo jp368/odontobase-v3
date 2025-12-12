@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odontobase</title>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales/es.js'></script>
+    <link rel="stylesheet" href="css/crud.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="icon" href="img/tooth.svg" type="image/x-icon">
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+    <script>
+  if(localStorage.getItem('token') === null){
+    window.location.href = 'login.html';
+  }
+</script>
+<body>
+
+    <div class="hamburger-menu">
+        <div class="hamburger-icon">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+    
+    
+    <!-- Toggle de tema -->
+    <div class="theme-toggle">
+        <label for="theme-toggle">Tema</label>
+        <div class="toggle-switch" id="theme-toggle">
+            <div class="toggle-slider"></div>
+        </div>
+    </div>
+
+    <div class="nav-container">
+        <h1>Odontobase</h1>
+        <div class="nav-buttons">
+            <button id="btn-add-user" class="nav-link active"><i class="fas fa-user-plus"></i> Agregar Paciente</button>
+            <button id="btn-search-user" class="nav-link"><i class="fas fa-search"></i> Buscar Paciente</button>
+            <button id="btn-update-user" class="nav-link"><i class="fas fa-user-edit"></i> Actualizar Paciente</button>
+            <button id="btn-delete-user" class="nav-link"><i class="fas fa-user-times"></i> Eliminar Paciente</button>
+            <button id="btn-historia-clinica" class="nav-link"><i class="fas fa-notes-medical"></i> Historia Clínica</button>
+            <button id="btn-add-appointment" class="nav-link"><i class="fas fa-calendar-plus"></i> Agendar Cita</button>
+            <button id="btn-view-calendar" class="nav-link"><i class="fas fa-calendar-alt"></i> Ver Calendario</button>
+            <button id="btn-manage-tools" class="nav-link"><i class="fas fa-tools"></i> Gestionar Herramientas</button>
+            <button id="btn-odontograma" class="nav-link"><i class="fas fa-tooth"></i> Odontograma</button>
+            <button id="btn-profile" class="nav-link"><i class="fas fa-user-cog"></i> Perfil</button>
+        </div>
+        <div class="brand">
+            <p>© JP Dev Studio</p>
+        </div>
+    </div>
+
+    <div id="content-container">
+        <!-- El contenido dinámico se insertará aquí -->
+    </div>
+
+    <script src="js/crud.js"></script>
+</body>
+</html>

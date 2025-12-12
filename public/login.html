@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Odontobase</title>
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="icon" href="img/tooth.svg" type="image/x-icon">
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <!-- Toggle de tema -->
+    <div class="theme-toggle">
+        <label for="theme-toggle">Tema</label>
+        <div class="toggle-switch" id="theme-toggle">
+            <div class="toggle-slider"></div>
+        </div>
+    </div>
+
+    <div class="login-container">
+        <div class="login-box">
+            <h2>Ingreso Odontobase</h2>
+            <form id="login-form">
+                <input type="text" id="username" placeholder="Usuario" required>
+                <input type="password" id="password" placeholder="Contraseña" required>
+                <button type="submit">Ingresar</button>
+            </form>
+            <div id="login-error"></div>
+        </div>
+    </div>
+    <script>
+        // Toggle de tema
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+            
+            // Cargar tema guardado
+            const savedTheme = localStorage.getItem('theme') || 'purple';
+            if (savedTheme === 'blue') {
+                body.setAttribute('data-theme', 'blue');
+                themeToggle.classList.add('active');
+            }
+            
+            // Event listener para el toggle
+            themeToggle.addEventListener('click', function() {
+                if (body.getAttribute('data-theme') === 'blue') {
+                    body.removeAttribute('data-theme');
+                    themeToggle.classList.remove('active');
+                    localStorage.setItem('theme', 'purple');
+                } else {
+                    body.setAttribute('data-theme', 'blue');
+                    themeToggle.classList.add('active');
+                    localStorage.setItem('theme', 'blue');
+                }
+            });
+        });
+
+        // Login form
+        document.getElementById('login-form').onsubmit = async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            try {
+                const res = await fetch(CONFIG.ENDPOINTS.LOGIN, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                if (!res.ok) {
+                    const text = await res.text();
+                    document.getElementById('login-error').textContent = 'Error: ' + text;
+                    return;
+                }
+                const data = await res.json();
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    window.location.href = 'crud.html';
+                } else {
+                    document.getElementById('login-error').textContent = data.error || 'Error de autenticación';
+                }
+            } catch (err) {
+                document.getElementById('login-error').textContent = 'Error de conexión con el servidor';
+            }
+        };
+    </script>
+</body>
+</html>

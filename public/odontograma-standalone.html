@@ -1,0 +1,649 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Odontograma Standalone</title>
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <link rel="icon" href="/public/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        body {
+            margin: 0px;
+            padding: 0px;
+            font-family: Arial, sans-serif;
+        }
+        
+        .header-controls {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #f8f9fa;
+            padding: 10px;
+            border-bottom: 1px solid #dee2e6;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .search-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .search-container input {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            width: 200px;
+        }
+        
+        .search-container button {
+            padding: 8px 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .search-container button:hover {
+            background: #0056b3;
+        }
+        
+        .help-button {
+            padding: 8px 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        .help-button:hover {
+            background: #218838;
+        }
+        
+        .patient-info {
+            background: #e9ecef;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-right: auto;
+        }
+
+        .canvas-container {
+            margin-top: 60px;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .action-buttons {
+            display: flex;
+            flex-direction: row; 
+            gap: 10px;
+        }
+        
+        .save-button, .clear-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .save-button {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .save-button:hover {
+            background-color: #218838;
+        }
+        
+        .clear-button {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .clear-button:hover {
+            background-color: #c82333;
+        }
+        
+        /* Responsive para el botón de ayuda */
+        @media (max-width: 768px) {
+            .search-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .search-container input {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .help-button {
+                margin-left: 0;
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+    <script src="js/config.js"></script>
+    <script src="js/translations.js"></script>
+    <script src="js/engine.js" type="text/javascript"></script>
+</head>
+
+<body oncontextmenu="return false;">
+    <div class="header-controls" id="header-controls">
+        <div class="search-container">
+            <input type="text" id="cedula-search" placeholder="Buscar por cédula..." />
+            <button onclick="searchPatient()">
+                <i class="fas fa-search"></i> Buscar
+            </button>
+            <button class="help-button" onclick="downloadHelpGuide()">
+                <i class="fas fa-question-circle"></i> ¿Cómo usar?
+            </button>
+        </div>
+        <div class="patient-info" id="patient-info">
+            No hay paciente seleccionado
+        </div>
+        <div id="action-buttons-wrapper" class="action-buttons">
+        </div>
+    </div>
+    
+    <div class="canvas-container">
+        <canvas id="canvas" width="648" height="800" crossorigin="anonymous"></canvas>
+    </div>
+    
+    <script>
+        var canvas = document.getElementById('canvas');
+        var engine = new Engine();
+        let currentPatient = null;
+
+        engine.setCanvas(canvas);
+        engine.init();
+
+        canvas.addEventListener('mousedown', function (event) {
+            engine.onMouseClick(event);
+        }, false);
+
+        canvas.addEventListener('mousemove', function (event) {
+            engine.onMouseMove(event);
+        }, false);
+
+        canvas.addEventListener('mouseup', function (event) {
+            engine.onMouseUp(event);
+        }, false);
+
+        // Función para buscar paciente (versión standalone)
+        async function searchPatient() {
+            const cedula = document.getElementById('cedula-search').value.trim();
+            if (!cedula) {
+                alert('Por favor ingrese un número de cédula');
+                return;
+            }
+
+            // Simular paciente para pruebas
+            currentPatient = {
+                id: 1,
+                nombre: 'Paciente',
+                apellido: 'Prueba',
+                cedula: cedula,
+                telefono: '3001234567',
+                correo: 'paciente@prueba.com'
+            };
+            
+            console.log('Paciente simulado:', currentPatient);
+            loadPatientData();
+        }
+
+        // Función para cargar datos del paciente
+        function loadPatientData() {
+            if (currentPatient) {
+                const patientInfo = document.getElementById('patient-info');
+                patientInfo.innerHTML = `
+                    <strong>Paciente:</strong> ${currentPatient.nombre} ${currentPatient.apellido}<br>
+                    <strong>Cédula:</strong> ${currentPatient.cedula}<br>
+                    <strong>Teléfono:</strong> ${currentPatient.telefono}
+                `;
+            }
+        }
+
+        // Función para limpiar el odontograma
+        function clearOdontograma() {
+            if (engine && engine.mouth) {
+                for (let i = 0; i < engine.mouth.length; i++) {
+                    if (engine.mouth[i] && engine.mouth[i].damages) {
+                        engine.mouth[i].damages = [];
+                    }
+                }
+            }
+            if (engine && engine.spaces) {
+                for (let i = 0; i < engine.spaces.length; i++) {
+                    if (engine.spaces[i] && engine.spaces[i].damages) {
+                        engine.spaces[i].damages = [];
+                    }
+                }
+            }
+            if (engine && engine.update) {
+                engine.update();
+            }
+        }
+
+        // Función para guardar el odontograma (versión standalone)
+        async function saveOdontograma() {
+            if (!currentPatient) {
+                alert('No hay paciente seleccionado');
+                return;
+            }
+
+            try {
+                const canvas = document.getElementById('canvas');
+                const imageData = canvas.toDataURL('image/png');
+                
+                const damages = engine.getData();
+                const odontogramaData = {
+                    damages: damages.map(d => `${d.tooth},${d.damage},${d.surface},${d.note}`).join(','),
+                    patient_id: currentPatient.id,
+                    timestamp: new Date().toISOString()
+                };
+
+                console.log('Datos del odontograma:', odontogramaData);
+                console.log('Imagen generada:', imageData.substring(0, 100) + '...');
+                
+                alert('Odontograma guardado localmente (modo standalone)');
+                
+            } catch (error) {
+                console.error('Error al guardar odontograma:', error);
+                alert('Error al guardar el odontograma: ' + error.message);
+            }
+        }
+
+        // Función para limpiar el odontograma (botón)
+        function clearOdontogramaButton() {
+            if (confirm('¿Estás seguro de que quieres limpiar todo el odontograma?')) {
+                clearOdontograma();
+                alert('Odontograma limpiado');
+            }
+        }
+
+        // Función para agregar botones
+        function addActionButtons() {
+            const buttonWrapper = document.getElementById('action-buttons-wrapper');
+            if (!buttonWrapper) return; 
+
+            const saveButton = document.createElement('button');
+            saveButton.textContent = 'Guardar Odontograma';
+            saveButton.className = 'save-button';
+            saveButton.onclick = saveOdontograma;
+            
+            const clearButton = document.createElement('button');
+            clearButton.textContent = 'Limpiar Todo';
+            clearButton.className = 'clear-button';
+            clearButton.onclick = clearOdontogramaButton;
+            
+            buttonWrapper.appendChild(saveButton);
+            buttonWrapper.appendChild(clearButton);
+        }
+
+        // Función para descargar la guía de ayuda
+        function downloadHelpGuide() {
+            const pdfContent = createHelpGuideContent();
+            const element = document.createElement('a');
+            const file = new Blob([pdfContent], {type: 'text/html'});
+            element.href = URL.createObjectURL(file);
+            element.download = 'Guia_Odontograma.pdf';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        // Función para crear el contenido de la guía
+        function createHelpGuideContent() {
+            return `
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Guía de Uso del Odontograma</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .section { margin-bottom: 25px; }
+        .icon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0; }
+        .icon-item { border: 1px solid #ddd; padding: 15px; border-radius: 8px; }
+        .icon-item h4 { margin: 0 0 10px 0; color: #2c3e50; }
+        .icon-item p { margin: 5px 0; font-size: 14px; }
+        .legend { background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0; }
+        .steps { background: #e3f2fd; padding: 15px; border-radius: 8px; margin: 15px 0; }
+        .warning { background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 8px; margin: 15px 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🦷 Guía de Uso del Odontograma</h1>
+        <h2>Sistema Odontobase</h2>
+        <p>Manual completo para odontólogos</p>
+    </div>
+
+    <div class="section">
+        <h2>📋 Índice</h2>
+        <ul>
+            <li><a href="#introduccion">1. Introducción</a></li>
+            <li><a href="#simbolos">2. Símbolos y Significados</a></li>
+            <li><a href="#funciones-dentales">3. Funciones de las Piezas Dentales</a></li>
+            <li><a href="#uso-basico">4. Uso Básico</a></li>
+            <li><a href="#materiales">5. Materiales y Tratamientos</a></li>
+            <li><a href="#funciones-avanzadas">6. Funciones Avanzadas</a></li>
+            <li><a href="#consejos">7. Consejos y Mejores Prácticas</a></li>
+        </ul>
+    </div>
+
+    <div class="section" id="introduccion">
+        <h2>1. 🎯 Introducción</h2>
+        <p>El odontograma es una herramienta digital que permite registrar de manera precisa el estado dental de cada paciente. Esta guía te ayudará a utilizar todas las funciones disponibles.</p>
+        
+        <div class="steps">
+            <h3>Pasos Iniciales:</h3>
+            <ol>
+                <li><strong>Buscar Paciente:</strong> Ingresa la cédula del paciente en el campo de búsqueda</li>
+                <li><strong>Seleccionar Vista:</strong> Elige entre "Adulto" o "Niño" según corresponda</li>
+                <li><strong>Registrar Tratamientos:</strong> Haz clic en los dientes para agregar símbolos</li>
+                <li><strong>Guardar:</strong> Siempre guarda los cambios al finalizar</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="section" id="simbolos">
+        <h2>2. 🔍 Símbolos y Significados</h2>
+        
+        <div class="icon-grid">
+            <div class="icon-item">
+                <h4>🦷 Caries</h4>
+                <p><strong>Símbolo:</strong> Punto negro</p>
+                <p><strong>Función:</strong> Marcar dientes con caries dental</p>
+                <p><strong>Uso Clínico:</strong> Registra la presencia de caries activa que requiere tratamiento</p>
+                <p><strong>Superficie:</strong> Cualquier superficie del diente</p>
+                <p><strong>Importancia:</strong> Indica necesidad de obturación o endodoncia</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>👑 Corona Definitiva</h4>
+                <p><strong>Símbolo:</strong> Rectángulo sólido</p>
+                <p><strong>Función:</strong> Dientes restaurados con coronas permanentes</p>
+                <p><strong>Uso Clínico:</strong> Protege dientes con gran pérdida de estructura</p>
+                <p><strong>Color:</strong> Azul</p>
+                <p><strong>Importancia:</strong> Restauración definitiva que protege el diente</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>🦷 Corona Temporal</h4>
+                <p><strong>Símbolo:</strong> Rectángulo con líneas</p>
+                <p><strong>Función:</strong> Coronas provisionales temporales</p>
+                <p><strong>Uso Clínico:</strong> Protección temporal mientras se fabrica la definitiva</p>
+                <p><strong>Color:</strong> Verde claro</p>
+                <p><strong>Importancia:</strong> Indica tratamiento en proceso</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>❌ Diente Ausente</h4>
+                <p><strong>Símbolo:</strong> X grande</p>
+                <p><strong>Función:</strong> Dientes extraídos o perdidos</p>
+                <p><strong>Uso Clínico:</strong> Registra ausencias dentales</p>
+                <p><strong>Color:</strong> Rojo</p>
+                <p><strong>Importancia:</strong> Indica necesidad de prótesis o implante</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>💔 Fractura</h4>
+                <p><strong>Símbolo:</strong> Línea diagonal</p>
+                <p><strong>Función:</strong> Dientes con fracturas</p>
+                <p><strong>Uso Clínico:</strong> Registra traumatismos o fracturas</p>
+                <p><strong>Color:</strong> Naranja</p>
+                <p><strong>Importancia:</strong> Requiere evaluación de viabilidad</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>🔧 Implante</h4>
+                <p><strong>Símbolo:</strong> Círculo con punto</p>
+                <p><strong>Función:</strong> Implantes dentales osteointegrados</p>
+                <p><strong>Uso Clínico:</strong> Reemplazo de raíz dental</p>
+                <p><strong>Color:</strong> Azul oscuro</p>
+                <p><strong>Importancia:</strong> Solución definitiva para dientes ausentes</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>🦷 Obturación</h4>
+                <p><strong>Símbolo:</strong> Cuadrado pequeño</p>
+                <p><strong>Función:</strong> Obturaciones realizadas</p>
+                <p><strong>Uso Clínico:</strong> Restauración de caries</p>
+                <p><strong>Color:</strong> Verde</p>
+                <p><strong>Importancia:</strong> Tratamiento completado</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>🦷 Prótesis Removible</h4>
+                <p><strong>Símbolo:</strong> Línea ondulada</p>
+                <p><strong>Función:</strong> Dentaduras removibles</p>
+                <p><strong>Uso Clínico:</strong> Reemplazo de múltiples dientes</p>
+                <p><strong>Color:</strong> Azul claro</p>
+                <p><strong>Importancia:</strong> Solución removible para edentulismo</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>🦷 Prótesis Fija</h4>
+                <p><strong>Símbolo:</strong> Puente</p>
+                <p><strong>Función:</strong> Puentes dentales fijos</p>
+                <p><strong>Uso Clínico:</strong> Reemplazo de dientes ausentes</p>
+                <p><strong>Color:</strong> Azul</p>
+                <p><strong>Importancia:</strong> Solución fija para espacios edéntulos</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" id="funciones-dentales">
+        <h2>3. 🦷 Funciones de las Piezas Dentales</h2>
+        
+        <div class="icon-grid">
+            <div class="icon-item">
+                <h4>🦷 Incisivos (8 piezas)</h4>
+                <p><strong>Función Principal:</strong> Cortar los alimentos</p>
+                <p><strong>Características:</strong> Dientes frontales con borde afilado</p>
+                <p><strong>Importancia:</strong> Esenciales para la masticación inicial</p>
+                <p><strong>Estética:</strong> Muy importantes para la sonrisa</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>🦷 Caninos (4 piezas)</h4>
+                <p><strong>Función Principal:</strong> Desgarrar alimentos</p>
+                <p><strong>Características:</strong> Forma puntiaguda, más largos</p>
+                <p><strong>Importancia:</strong> Guía de los movimientos mandibulares</p>
+                <p><strong>Estética:</strong> Dan forma a la sonrisa</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>🦷 Premolares (8 piezas)</h4>
+                <p><strong>Función Principal:</strong> Triturar y moler</p>
+                <p><strong>Características:</strong> Superficies planas con cúspides</p>
+                <p><strong>Importancia:</strong> Transición entre corte y molienda</p>
+                <p><strong>Estética:</strong> Mantienen la altura facial</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>🦷 Molares (12 piezas)</h4>
+                <p><strong>Función Principal:</strong> Moler y triturar</p>
+                <p><strong>Características:</strong> Superficies amplias, múltiples cúspides</p>
+                <p><strong>Importancia:</strong> Esenciales para la digestión</p>
+                <p><strong>Estética:</strong> Soportan la altura facial</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" id="uso-basico">
+        <h2>4. 🚀 Uso Básico</h2>
+        
+        <div class="steps">
+            <h3>Pasos para Registrar un Tratamiento:</h3>
+            <ol>
+                <li><strong>Buscar Paciente:</strong> Ingresa la cédula en el campo de búsqueda</li>
+                <li><strong>Seleccionar Vista:</strong> Elige "Adulto" o "Niño" según corresponda</li>
+                <li><strong>Hacer Clic en el Diente:</strong> Haz clic en el diente donde quieres agregar el símbolo</li>
+                <li><strong>Seleccionar Símbolo:</strong> Elige el tipo de tratamiento de la barra lateral</li>
+                <li><strong>Confirmar:</strong> El símbolo aparecerá en el diente</li>
+                <li><strong>Guardar:</strong> Haz clic en "Guardar Odontograma"</li>
+            </ol>
+        </div>
+        
+        <div class="legend">
+            <h3>🎯 Consejos Importantes:</h3>
+            <ul>
+                <li><strong>Superficies:</strong> Puedes hacer clic en diferentes partes del diente para marcar superficies específicas</li>
+                <li><strong>Múltiples Símbolos:</strong> Un diente puede tener varios símbolos (ej: caries + corona)</li>
+                <li><strong>Guardar Siempre:</strong> Los cambios no se guardan automáticamente</li>
+                <li><strong>Historial:</strong> Cada cambio queda registrado con fecha y hora</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section" id="materiales">
+        <h2>5. 🧪 Materiales y Tratamientos</h2>
+        
+        <div class="icon-grid">
+            <div class="icon-item">
+                <h4>🦷 Obturaciones</h4>
+                <p><strong>Amalgama:</strong> Material metálico, duradero</p>
+                <p><strong>Resina:</strong> Material estético, color diente</p>
+                <p><strong>Uso:</strong> Restaurar caries pequeñas y medianas</p>
+                <p><strong>Ventajas:</strong> Conserva estructura dental</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>👑 Coronas</h4>
+                <p><strong>Porcelana:</strong> Estética, color natural</p>
+                <p><strong>Metal-Porcelana:</strong> Resistente y estético</p>
+                <p><strong>Uso:</strong> Dientes con gran pérdida de estructura</p>
+                <p><strong>Ventajas:</strong> Protección total del diente</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>🔧 Implantes</h4>
+                <p><strong>Titanio:</strong> Material biocompatible</p>
+                <p><strong>Osteointegración:</strong> Fusión con el hueso</p>
+                <p><strong>Uso:</strong> Reemplazo de raíz dental</p>
+                <p><strong>Ventajas:</strong> Solución definitiva y estable</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>🦷 Prótesis</h4>
+                <p><strong>Removible:</strong> Se puede quitar y poner</p>
+                <p><strong>Fija:</strong> Cementada permanentemente</p>
+                <p><strong>Uso:</strong> Reemplazo de múltiples dientes</p>
+                <p><strong>Ventajas:</strong> Restaura función masticatoria</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" id="funciones-avanzadas">
+        <h2>6. ⚙️ Funciones Avanzadas</h2>
+        
+        <div class="icon-grid">
+            <div class="icon-item">
+                <h4>🔄 Cambiar Vista</h4>
+                <p><strong>Adulto:</strong> Vista para pacientes adultos</p>
+                <p><strong>Niño:</strong> Vista para pacientes pediátricos</p>
+                <p><strong>Uso:</strong> Botones en la parte superior</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>🗑️ Limpiar</h4>
+                <p><strong>Reset:</strong> Limpia todo el odontograma</p>
+                <p><strong>Uso:</strong> Botón "Reset" en la parte superior</p>
+                <p><strong>⚠️ Cuidado:</strong> Esta acción no se puede deshacer</p>
+            </div>
+            
+            <div class="icon-item">
+                <h4>💾 Guardar</h4>
+                <p><strong>Guardar:</strong> Guarda todos los cambios</p>
+                <p><strong>Uso:</strong> Botón verde "Guardar Odontograma"</p>
+                <p><strong>Importante:</strong> Siempre guarda antes de cerrar</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" id="consejos">
+        <h2>5. 💡 Consejos y Mejores Prácticas</h2>
+        
+        <div class="warning">
+            <h3>⚠️ Advertencias Importantes:</h3>
+            <ul>
+                <li><strong>SIEMPRE GUARDA:</strong> Los cambios se pierden si no guardas</li>
+                <li><strong>Verifica el Paciente:</strong> Asegúrate de estar trabajando con el paciente correcto</li>
+                <li><strong>Respaldo:</strong> El sistema guarda automáticamente en la base de datos</li>
+            </ul>
+        </div>
+        
+        <div class="legend">
+            <h3>🎯 Mejores Prácticas:</h3>
+            <ul>
+                <li><strong>Orden:</strong> Registra primero las patologías, luego los tratamientos</li>
+                <li><strong>Precisión:</strong> Marca exactamente la superficie afectada</li>
+                <li><strong>Historial:</strong> Revisa el historial antes de agregar nuevos tratamientos</li>
+                <li><strong>Comunicación:</strong> Usa el odontograma para explicar al paciente</li>
+            </ul>
+        </div>
+        
+        <div class="steps">
+            <h3>📋 Flujo de Trabajo Recomendado:</h3>
+            <ol>
+                <li>Buscar paciente por cédula</li>
+                <li>Revisar historial previo</li>
+                <li>Realizar exploración clínica</li>
+                <li>Registrar hallazgos en el odontograma</li>
+                <li>Planificar tratamientos</li>
+                <li>Guardar todos los cambios</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📞 Soporte Técnico</h2>
+        <p>Si tienes problemas con el sistema, contacta al soporte técnico:</p>
+        <ul>
+            <li><strong>Email:</strong> soporte@odontobase.com</li>
+            <li><strong>Teléfono:</strong> +57 300 123 4567</li>
+            <li><strong>Horario:</strong> Lunes a Viernes 8:00 AM - 6:00 PM</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <p style="text-align: center; color: #666; margin-top: 40px;">
+            <strong>Odontobase v1.0.0</strong><br>
+            Sistema de Gestión Dental<br>
+            © 2024 JP Dev Studio
+        </p>
+    </div>
+</body>
+</html>
+            `;
+        }
+
+        // Inicializar
+        loadPatientData();
+        addActionButtons();
+        
+        // Mostrar alerta importante
+        window.onload = function() {
+            setTimeout(() => {
+                alert('⚠️ IMPORTANTE: Esta es la versión standalone del odontograma. Para guardar en la base de datos, usa la versión con servidor.');
+            }, 500);
+        };
+
+    </script>
+</body>
+
+</html>

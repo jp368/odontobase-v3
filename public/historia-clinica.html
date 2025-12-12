@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia Clínica - Odontobase</title>
+    
+    <link rel="stylesheet" href="css/historia-clinica.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="icon" href="img/tooth.svg" type="image/x-icon">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <div class="clinical-history-page">
+        <header>
+            <h1>Historia Clínica Odontológica</h1>
+            <div class="header-buttons">
+                <button onclick="window.print()" class="btn-primary"><i class="fas fa-print"></i> Imprimir</button>
+                <button onclick="window.close()" class="btn-secondary"><i class="fas fa-times"></i> Cerrar</button>
+            </div>
+        </header>
+
+        <div class="clinical-history-container">
+            <!-- The content will be dynamically inserted here by JavaScript -->
+        </div>
+    </div>
+
+    <script src="js/historia-clinica.js"></script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+/* Variables CSS para temas */
+:root {
+    --primary-bg: #F8F0FC;
+    --secondary-bg: #E6D9F2;
+    --accent-color: #6B3E99;
+    --button-bg: #F2E6F9;
+    --button-hover: linear-gradient(90deg, #B3E0FF, #E0B3FF);
+    --text-color: #333333;
+    --tooth-pattern: #E8D9F0;
+    --nav-header-bg: #E6D9F2;
+}
+
+[data-theme="blue"] {
+    --primary-bg: #F0F8FF;
+    --secondary-bg: #D9E6F2;
+    --accent-color: #3E6B99;
+    --button-bg: #E6F2F9;
+    --button-hover: linear-gradient(90deg, #B3E0FF, #B3D9FF);
+    --text-color: #333333;
+    --tooth-pattern: #D9E8F0;
+    --nav-header-bg: #D9E6F2;
+}
+
+.clinical-history-page {
+    max-width: 210mm; /* A4 width */
+    margin: 0 auto;
+    padding: 20px;
+    background: white;
+    font-family: 'Helvetica', 'Arial', sans-serif;
+    line-height: 1.6;
+    color: #2c3e50;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 20px 0;
+    border-bottom: 3px solid #3498db;
+    background: #f8f9fa;
+}
+
+header h1 {
+    color: #2c3e50;
+    font-size: 24px;
+    margin: 0;
+    padding-left: 20px;
+}
+
+.header-buttons {
+    display: flex;
+    gap: 15px;
+    padding-right: 20px;
+}
+
+.clinical-history-container {
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+.clinical-section {
+    margin-bottom: 35px;
+    padding: 25px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    border: 1px solid #e9ecef;
+    page-break-inside: avoid;
+}
+
+.clinical-section h3 {
+    color: #2c3e50;
+    margin-bottom: 25px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #3498db;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: 30% 70%;
+    align-items: start;
+    gap: 15px;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: #34495e;
+    font-size: 14px;
+    padding-top: 8px;
+}
+
+.form-group p {
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid #dde1e3;
+    border-radius: 6px;
+    margin: 0;
+    min-height: 20px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #dde1e3;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 2px rgba(52,152,219,0.2);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.5;
+}
+
+.button-group {
+    margin-top: 40px;
+    display: flex;
+    gap: 20px;
+    justify-content: flex-end;
+    padding: 20px 0;
+    border-top: 1px solid #e9ecef;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: var(--button-hover);
+    color: var(--text-color);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.btn-secondary {
+    background: var(--button-bg);
+    color: var(--text-color);
+}
+
+.btn-secondary:hover {
+    background: var(--button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* Print styles */
+@media print {
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
+    body {
+        font-size: 11pt;
+        background: white;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .clinical-history-page {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+        box-shadow: none;
+    }
+
+    header {
+        padding: 10px 0;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #000;
+    }
+
+    .header-buttons,
+    .button-group {
+        display: none;
+    }
+
+    .clinical-section {
+        margin-bottom: 20px;
+        padding: 15px 0;
+        border: none;
+        border-bottom: 1px solid #eee;
+        background: none;
+        box-shadow: none;
+    }
+
+    .clinical-section h3 {
+        font-size: 13pt;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #000;
+        color: #000;
+    }
+
+    .form-group {
+        margin-bottom: 10px;
+    }
+
+    .form-group label {
+        font-size: 11pt;
+        color: #000;
+    }
+
+    .form-group p,
+    .form-control {
+        border: none;
+        padding: 4px 0;
+        font-size: 11pt;
+    }
+
+    textarea.form-control {
+        height: auto;
+    }
+}
+
+/* Responsive styles */
+@media screen and (max-width: 768px) {
+    .clinical-history-page {
+        padding: 10px;
+    }
+
+    .form-group {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .clinical-section {
+        padding: 15px;
+    }
+
+    header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+        padding: 15px;
+    }
+
+    .header-buttons {
+        width: 100%;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .btn-primary, .btn-secondary {
+        padding: 10px 20px;
+    }
+}
+
+/* Estilos para el odontograma */
+.odontograma-container {
+    margin-top: 20px;
+}
+
+.odontograma-display {
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 20px;
+    background: #f8f9fa;
+    text-align: center;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.odontograma-image {
+    max-width: 100%;
+    max-height: 400px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.no-odontograma {
+    color: #6c757d;
+    font-style: italic;
+    margin: 0;
+}
+
+.odontograma-actions {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.odontograma-actions .btn-primary {
+    background: var(--button-hover);
+    color: var(--text-color);
+    border: none;
+}
+
+.odontograma-actions .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* Ocultar botón de actualizar odontograma al imprimir */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    
+    .odontograma-display {
+        border: 1px solid #000;
+        background: white;
+        min-height: auto;
+    }
+    
+    .odontograma-image {
+        max-height: 300px;
+        box-shadow: none;
+    }
+}

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Guía de Uso del Odontograma — Odontobase</title>
+    <link rel="icon" href="img/tooth.svg" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+   <style>
+    :root{
+        --bg: #f5f7fb;
+        --card: #ffffff;
+        --muted: #6b7280;
+        --accent: #0b74de;
+        --accent-2: #06b6d4;
+        --accent-3: #0a58ca;
+        --text: #0f172a;
+        --warning: #fff4d9;
+        --danger: #ff7a7a;
+        --radius: 12px;
+        --max-width: 980px;
+        --shadow: 0 8px 30px rgba(15,23,42,0.06);
+        --glass: rgba(255,255,255,0.6);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+        margin:0;
+        font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        color:var(--text);
+        background: linear-gradient(180deg,#f7fbff 0%,var(--bg) 100%);
+        -webkit-font-smoothing:antialiased;
+        -moz-osx-font-smoothing:grayscale;
+        padding:28px;
+        display:flex;
+        justify-content:center;
+    }
+
+    a{ color:var(--accent); text-decoration:none; }
+    .container{
+        width:100%;
+        max-width:var(--max-width);
+        background:transparent;
+    }
+
+    /* Header */
+    header.app-header{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:16px;
+        margin-bottom:18px;
+    }
+    .back-btn{
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+        text-decoration:none;
+        background:var(--card);
+        color:var(--accent);
+        padding:10px 14px;
+        border-radius:10px;
+        box-shadow:var(--shadow);
+        border:1px solid rgba(11,116,222,0.06);
+        font-weight:600;
+        transition:transform .12s ease, box-shadow .12s ease;
+    }
+    .back-btn:hover{ transform:translateY(-2px); box-shadow:0 12px 36px rgba(11,116,222,0.08) }
+
+    .header-title{
+        flex:1;
+        text-align:center;
+    }
+    .header-title h1{ margin:0; font-size:20px; letter-spacing:-0.2px; }
+    .header-title p{ margin:4px 0 0; color:var(--muted); font-size:13px }
+
+    /* Card main */
+    main.card{
+        background:var(--card);
+        border-radius:var(--radius);
+        padding:22px;
+        box-shadow:var(--shadow);
+        border:1px solid rgba(15,23,42,0.03);
+    }
+
+    /* Meta */
+    .meta{ display:flex; gap:12px; align-items:center; margin-bottom:18px; flex-wrap:wrap; }
+    .badge{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff; padding:6px 10px; border-radius:999px; font-weight:600; font-size:13px; }
+    .subtitle{ color:var(--muted); font-size:14px; }
+
+    /* Grid & items */
+    .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:18px 0 26px; }
+    .icon-item{
+        background:linear-gradient(180deg, rgba(255,255,255,0.6), #fbfdff);
+        border-radius:12px;
+        padding:14px;
+        border:1px solid rgba(15,23,42,0.04);
+        transition:transform .12s ease, box-shadow .12s ease;
+    }
+    .icon-item:hover{ transform:translateY(-6px); box-shadow:0 18px 40px rgba(15,23,42,0.06) }
+    .icon-item h4{ margin:0 0 8px; font-size:15px; display:flex; align-items:center; gap:8px; }
+    .icon-item p{ margin:6px 0; color:var(--muted); font-size:13px; line-height:1.35 }
+
+    /* Sections */
+    .section-title{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:8px 0 12px; }
+    .section-title h2{ margin:0; font-size:16px }
+    .section-title .help{ color:var(--muted); font-size:13px }
+
+    .steps, .legend, .warning{
+        padding:14px;
+        border-radius:10px;
+        background:linear-gradient(180deg,#ffffff,#fbfdff);
+        border:1px solid rgba(15,23,42,0.03);
+        margin-bottom:14px;
+    }
+    .steps ol, .steps ul, .legend ul, .warning ul{ margin:8px 0 0; padding-left:18px; color:var(--muted) }
+    .warning{ background:var(--warning); border-color: rgba(255,200,80,0.25); color:#856404; }
+
+    /* Index styles: limpio, sin subrayado */
+    .index{
+        display:flex;
+        gap:18px;
+        align-items:flex-start;
+        margin-bottom:18px;
+        flex-wrap:wrap;
+    }
+    .index-list{
+        list-style:none;
+        margin:0;
+        padding:0;
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+        width:320px;
+    }
+    .index-list li{
+        display:block;
+    }
+    .index-list li a{
+        display:flex;
+        align-items:center;
+        gap:12px;
+        padding:10px 12px;
+        border-radius:10px;
+        color:var(--accent-3);
+        text-decoration:none; /* quita subrayado */
+        font-weight:650;
+        background:transparent;
+        border:1px solid transparent;
+        transition:all .12s ease;
+    }
+    .index-list li a .num{
+        min-width:36px;
+        height:36px;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        border-radius:8px;
+        background:linear-gradient(90deg,var(--accent),var(--accent-2));
+        color:#fff;
+        font-weight:700;
+        font-size:13px;
+    }
+    .index-list li a .title{ color:var(--text); font-weight:600; font-size:14px; }
+    .index-list li a:hover,
+    .index-list li a:focus{
+        background:linear-gradient(90deg,rgba(11,116,222,0.06),rgba(6,182,212,0.03));
+        transform:translateY(-3px);
+        box-shadow:0 10px 24px rgba(11,116,222,0.06);
+        border-color:rgba(11,116,222,0.06);
+        text-decoration:none;
+        outline:none;
+    }
+
+    /* Small helper text next to index */
+    .index-help{ color:var(--muted); margin-top:6px; font-size:13px; }
+
+    /* Footer note */
+    footer.note{ margin-top:20px; text-align:center; color:var(--muted); font-size:13px; }
+
+    /* Responsive */
+    @media (max-width: 900px){
+        .grid{ grid-template-columns:repeat(2,1fr) }
+        header.app-header{ flex-direction:column; align-items:stretch; gap:12px }
+        .header-title{text-align:left}
+    }
+    @media (max-width:560px){
+        .grid{ grid-template-columns:repeat(1,1fr) }
+        .back-btn{ width:100%; justify-content:center }
+        .header-title p{ display:none }
+        .index-list{ width:100% }
+        .container{ padding:16px; }
+    }
+
+    /* Accessibility */
+    a:focus{ box-shadow:0 0 0 3px rgba(11,116,222,0.12); border-radius:8px; }
+</style>
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <a class="back-btn" href="odontograma.html" title="Volver al odontograma">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+                    <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Volver al odontograma
+            </a>
+
+            <div class="header-title">
+                <h1>🦷 Guía de Uso del Odontograma</h1>
+                <p>Sistema Odontobase — Manual rápido y visual</p>
+            </div>
+
+            <div class="meta">
+                <div class="badge">Guía Completa</div>
+                <div class="subtitle">Consejos, símbolos y flujo recomendado</div>
+            </div>
+        </header>
+
+        <main class="card" role="main">
+            <section>
+                <div class="section-title">
+                    <h2>📋 Índice</h2>
+                    <div class="help">Navega rápido por secciones</div>
+                </div>
+                <ul style="margin:0 0 14px 18px; color:var(--muted);">
+                    <li><a href="#introduccion">1. Introducción</a></li>
+                    <li><a href="#simbolos">2. Símbolos y Significados</a></li>
+                    <li><a href="#funciones-dentales">3. Funciones</a></li>
+                    <li><a href="#uso-basico">4. Uso Básico</a></li>
+                    <li><a href="#materiales">5. Materiales</a></li>
+                    <li><a href="#funciones-avanzadas">6. Avanzadas</a></li>
+                    <li><a href="#consejos">7. Consejos</a></li>
+                </ul>
+            </section>
+
+            <section id="introduccion">
+                <h2 style="margin-top:6px">1. 🎯 Introducción</h2>
+                <p style="color:var(--muted)">El odontograma digital permite registrar el estado dental con rapidez y precisión. Sigue los pasos iniciales para agilizar tu flujo de trabajo.</p>
+
+                <div class="steps" aria-labelledby="pasos-iniciales">
+                    <h3 id="pasos-iniciales" style="margin:0 0 8px">Pasos Iniciales</h3>
+                    <ol>
+                        <li><strong>Buscar Paciente:</strong> Ingresa la cédula en el buscador</li>
+                        <li><strong>Seleccionar Vista:</strong> Adulto o Niño según corresponda</li>
+                        <li><strong>Registrar Tratamientos:</strong> Clic en el diente y elige el símbolo</li>
+                        <li><strong>Guardar:</strong> Haz clic en "Guardar Odontograma" al terminar</li>
+                    </ol>
+                </div>
+            </section>
+
+            <section id="simbolos" style="margin-top:12px">
+                <div class="section-title">
+                    <h2>2. 🔍 Símbolos y Significados</h2>
+                    <div class="help">Iconos y uso clínico</div>
+                </div>
+
+                <div class="grid" role="list">
+                    <div class="icon-item" role="listitem">
+                        <h4>🦷 Caries</h4>
+                        <p><strong>Símbolo:</strong> Punto negro</p>
+                        <p><strong>Uso:</strong> Indica caries activa que requiere tratamiento</p>
+                    </div>
+
+                    <div class="icon-item" role="listitem">
+                        <h4>👑 Corona Definitiva</h4>
+                        <p><strong>Símbolo:</strong> Rectángulo sólido</p>
+                        <p><strong>Uso:</strong> Restauración permanente</p>
+                    </div>
+
+                    <div class="icon-item" role="listitem">
+                        <h4>🦷 Corona Temporal</h4>
+                        <p><strong>Símbolo:</strong> Rectángulo con líneas</p>
+                        <p><strong>Uso:</strong> Provisional en espera de la definitiva</p>
+                    </div>
+
+                    <div class="icon-item" role="listitem">
+                        <h4>❌ Diente Ausente</h4>
+                        <p><strong>Símbolo:</strong> X grande</p>
+                        <p><strong>Uso:</strong> Registro de extracción o ausencia</p>
+                    </div>
+
+                    <div class="icon-item" role="listitem">
+                        <h4>💔 Fractura</h4>
+                        <p><strong>Símbolo:</strong> Línea diagonal</p>
+                        <p><strong>Uso:</strong> Traumatismo o fractura</p>
+                    </div>
+
+                    <div class="icon-item" role="listitem">
+                        <h4>🔧 Implante</h4>
+                        <p><strong>Símbolo:</strong> Círculo con punto</p>
+                        <p><strong>Uso:</strong> Reemplazo por implante osteointegrado</p>
+                    </div>
+
+                    <div class="icon-item" role="listitem">
+                        <h4>🦷 Obturación</h4>
+                        <p><strong>Símbolo:</strong> Cuadrado pequeño</p>
+                        <p><strong>Uso:</strong> Restauración completada</p>
+                    </div>
+
+                    <div class="icon-item" role="listitem">
+                        <h4>🦷 Prótesis Removible</h4>
+                        <p><strong>Símbolo:</strong> Línea ondulada</p>
+                        <p><strong>Uso:</strong> Dentadura removible</p>
+                    </div>
+
+                    <div class="icon-item" role="listitem">
+                        <h4>🦷 Prótesis Fija</h4>
+                        <p><strong>Símbolo:</strong> Puente</p>
+                        <p><strong>Uso:</strong> Puentes cementados o fijos</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="funciones-dentales">
+                <h2>3. 🦷 Funciones de las Piezas Dentales</h2>
+                <div class="grid" style="margin-top:10px">
+                    <div class="icon-item">
+                        <h4>Incisivos (8)</h4>
+                        <p><strong>Función:</strong> Cortar</p>
+                        <p><strong>Consideración:</strong> Alta importancia estética</p>
+                    </div>
+
+                    <div class="icon-item">
+                        <h4>Caninos (4)</h4>
+                        <p><strong>Función:</strong> Desgarrar y guía oclusal</p>
+                    </div>
+
+                    <div class="icon-item">
+                        <h4>Premolares (8)</h4>
+                        <p><strong>Función:</strong> Triturar</p>
+                    </div>
+
+                    <div class="icon-item">
+                        <h4>Molares (12)</h4>
+                        <p><strong>Función:</strong> Molienda y soporte masticatorio</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="uso-basico" style="margin-top:12px">
+                <h2>4. 🚀 Uso Básico</h2>
+
+                <div class="steps" style="margin-top:8px">
+                    <h3 style="margin:0 0 8px">Pasos para Registrar un Tratamiento</h3>
+                    <ol>
+                        <li>Buscar paciente por cédula</li>
+                        <li>Seleccionar vista (Adulto/Niño)</li>
+                        <li>Hacer clic en la superficie del diente</li>
+                        <li>Seleccionar símbolo desde la barra lateral</li>
+                        <li>Confirmar y guardar</li>
+                    </ol>
+                </div>
+
+                <div class="legend">
+                    <h3 style="margin:0 0 8px">Consejos Importantes</h3>
+                    <ul>
+                        <li>Puedes marcar superficies específicas</li>
+                        <li>Un diente admite múltiples marcas</li>
+                        <li>Guardar siempre al finalizar</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="materiales" style="margin-top:12px">
+                <h2>5. 🧪 Materiales y Tratamientos</h2>
+
+                <div class="grid" style="margin-top:10px">
+                    <div class="icon-item">
+                        <h4>Obturaciones</h4>
+                        <p><strong>Amalgama:</strong> Duradero</p>
+                        <p><strong>Resina:</strong> Estético</p>
+                    </div>
+
+                    <div class="icon-item">
+                        <h4>Coronas</h4>
+                        <p><strong>Porcelana:</strong> Estética</p>
+                        <p><strong>Metal-porcelana:</strong> Resistente</p>
+                    </div>
+
+                    <div class="icon-item">
+                        <h4>Implantes</h4>
+                        <p><strong>Titanio:</strong> Biocompatible</p>
+                    </div>
+
+                    <div class="icon-item">
+                        <h4>Prótesis</h4>
+                        <p><strong>Removible y Fija:</strong> Elección según caso</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="funciones-avanzadas" style="margin-top:12px">
+                <h2>6. ⚙️ Funciones Avanzadas</h2>
+
+                <div class="grid" style="margin-top:10px">
+                    <div class="icon-item">
+                        <h4>Cambiar Vista</h4>
+                        <p>Alterna entre vistas de adulto y pediátrica</p>
+                    </div>
+
+                    <div class="icon-item">
+                        <h4>Limpiar</h4>
+                        <p>Reset total del odontograma (acción irreversible)</p>
+                    </div>
+
+                    <div class="icon-item">
+                        <h4>Guardar</h4>
+                        <p>Guarda los cambios y registra en el historial</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="consejos" style="margin-top:12px">
+                <h2>7. 💡 Consejos y Mejores Prácticas</h2>
+
+                <div class="warning" role="alert">
+                    <h3 style="margin:0 0 8px">⚠️ Advertencias Importantes</h3>
+                    <ul>
+                        <li><strong>SIEMPRE GUARDA:</strong> Los cambios se pierden si no guardas</li>
+                        <li><strong>Verifica el paciente:</strong> Trabaja sobre el paciente correcto</li>
+                        <li><strong>Respaldo:</strong> El sistema almacena en la base de datos</li>
+                    </ul>
+                </div>
+
+                <div class="legend">
+                    <h3 style="margin:0 0 8px">Mejores Prácticas</h3>
+                    <ul>
+                        <li>Registra patologías antes de los tratamientos</li>
+                        <li>Marca exactamente la superficie afectada</li>
+                        <li>Revisa historial antes de añadir cambios</li>
+                    </ul>
+                </div>
+            </section>
+
+            <footer class="note">
+                <div style="margin-bottom:8px">
+                    <strong>Soporte:</strong> soporte@odontobase.com · +57 300 123 4567 (Lun-Vie 8:00-18:00)
+                </div>
+                <div style="font-size:12px; color:var(--muted)">
+                    Odontobase v1.0.0 — © 2024 JP Dev Studio
+                </div>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>
